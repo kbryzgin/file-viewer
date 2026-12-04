@@ -37,6 +37,10 @@ If you see Mesa or EGL warnings when running from the project directory in WSL, 
 GSK_RENDERER=cairo ./file-viewer
 ```
 
+## Demo
+
+![File Viewer dsiplaying an expandable directory tree](docs/demo.gif)
+
 ## Releases
 
 See [v0.1.0](https://github.com/kbryzgin/file-viewer/releases/tag/v0.1.0) for the first working release.
