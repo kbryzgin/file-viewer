@@ -1,19 +1,37 @@
 #include <gtk/gtk.h>
 
+static void fill_directory(GtkTreeStore* store, const char* path) {
+    GError* error = NULL;
+    GDir* dir = g_dir_open(path, 0, &error);
+    
+    if (dir == NULL) {
+        g_printerr("%s\n", error->message);
+        g_error_free(error);
+        return;
+    }
+
+    const char* name;
+
+    while ((name = g_dir_read_name(dir)) != NULL) {
+        GtkTreeIter row;
+        gtk_tree_store_append(store, &row, NULL);
+        
+        char* display_name = g_filename_display_name(name);
+        gtk_tree_store_set(store, &row, 0, display_name, -1);
+        g_free(display_name);
+    }
+    
+    g_dir_close(dir);
+}
+
 static void on_activate(GtkApplication* app, gpointer user_data) {
     (void)user_data;
     
     GtkWidget* window = gtk_application_window_new(app);
     
     GtkTreeStore* store = gtk_tree_store_new(1, G_TYPE_STRING);
-    GtkTreeIter folder;
-    GtkTreeIter file;
 
-    gtk_tree_store_append(store, &folder, NULL);
-    gtk_tree_store_set(store, &folder, 0, "docs", -1);
-    
-    gtk_tree_store_append(store, &file, &folder);
-    gtk_tree_store_set(store, &file, 0, "notes.txt", -1);    
+    fill_directory(store, "."); 
 
     GtkWidget* tree = gtk_tree_view_new_with_model(GTK_TREE_MODEL(store));
     g_object_unref(store);
