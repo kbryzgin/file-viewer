@@ -1,6 +1,6 @@
 #include <gtk/gtk.h>
 
-static void fill_directory(GtkTreeStore* store, const char* path) {
+static void fill_directory(GtkTreeStore* store, const char* path, GtkTreeIter* parent) {
     GError* error = NULL;
     GDir* dir = g_dir_open(path, 0, &error);
     
@@ -14,11 +14,21 @@ static void fill_directory(GtkTreeStore* store, const char* path) {
 
     while ((name = g_dir_read_name(dir)) != NULL) {
         GtkTreeIter row;
-        gtk_tree_store_append(store, &row, NULL);
+        gtk_tree_store_append(store, &row, parent);
         
         char* display_name = g_filename_display_name(name);
         gtk_tree_store_set(store, &row, 0, display_name, -1);
         g_free(display_name);
+        
+        char* child_path = g_build_filename(path, name, NULL);
+
+        if (!g_file_test(child_path, G_FILE_TEST_IS_SYMLINK) &&
+            g_file_test(child_path, G_FILE_TEST_IS_DIR)) {
+            fill_directory(store, child_path, &row);
+        }
+        
+        g_free(child_path);   
+        
     }
     
     g_dir_close(dir);
@@ -31,7 +41,7 @@ static void on_activate(GtkApplication* app, gpointer user_data) {
     
     GtkTreeStore* store = gtk_tree_store_new(1, G_TYPE_STRING);
 
-    fill_directory(store, "."); 
+    fill_directory(store, ".", NULL); 
 
     GtkWidget* tree = gtk_tree_view_new_with_model(GTK_TREE_MODEL(store));
     g_object_unref(store);
