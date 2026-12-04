@@ -52,8 +52,11 @@ static void on_activate(GtkApplication* app, gpointer user_data) {
     );
     gtk_tree_view_append_column(GTK_TREE_VIEW(tree), column);
     
-    gtk_window_set_child(GTK_WINDOW(window), tree);
-    
+    GtkWidget *scroll = gtk_scrolled_window_new();
+    gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scroll), tree);
+    gtk_window_set_child(GTK_WINDOW(window), scroll);
+    gtk_window_set_default_size(GTK_WINDOW(window), 640, 480);
+ 
     gtk_window_present(GTK_WINDOW(window));
 }
 
