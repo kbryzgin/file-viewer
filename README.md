@@ -39,7 +39,7 @@ GSK_RENDERER=cairo ./file-viewer
 
 ## Demo
 
-![File Viewer dsiplaying an expandable directory tree](docs/demo.gif)
+![File Viewer dsiplaying an expandable directory tree](docs/file_viewer_demo.gif)
 
 ## Releases
 
